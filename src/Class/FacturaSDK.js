@@ -505,7 +505,12 @@ module.exports = class FacturaSDK {
 
 		const fresh = Math.abs(Math.floor(Date.now() / 1000) - timestamp) <= tolerance;
 
-		return fresh && received.length === expected.length && crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+		// Compared as bytes: timingSafeEqual needs the same byte length, and a signature with
+		// non-ASCII characters has more bytes than characters
+		const receivedBytes = Buffer.from(received);
+		const expectedBytes = Buffer.from(expected);
+
+		return fresh && receivedBytes.length === expectedBytes.length && crypto.timingSafeEqual(receivedBytes, expectedBytes);
 	}
 
 	/**
